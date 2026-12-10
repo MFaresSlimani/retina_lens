@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/icon/icon.png" alt="Retina Lens icon" width="112">
+
 # Retina Lens
 
 **Retinal vessel segmentation that runs entirely on the phone.**
@@ -11,6 +13,8 @@ Pick a fundus photo, get a vessel map and a vessel density score in about two se
 ![PyTorch](https://img.shields.io/badge/trained%20in-PyTorch-EE4C2C?logo=pytorch&logoColor=white)
 ![Platform](https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+[![Download APK](https://img.shields.io/badge/Download-APK%20%28Android%208%2B%2C%20arm64%29-29E0FF?style=for-the-badge&logo=android&logoColor=white)](https://github.com/MFaresSlimani/retina_lens/releases/latest)
 
 <table>
   <tr>
@@ -139,6 +143,8 @@ flutter test
 Unit tests for the metrics, overlay and crop math, and the encrypted store (round trip, tamper detection, id swap, path traversal, wipe). Widget tests cover the analysis flow with encrypted persistence, the quality flag and the German UI. TFLite needs a device, so widget tests use a fake segmenter; the model itself is validated by the parity and Dice numbers above and by the on-device run in the screenshots.
 
 ## Run it
+
+Install the APK from the [latest release](https://github.com/MFaresSlimani/retina_lens/releases/latest) (Android 8+, 64-bit ARM; allow installs from your browser or file manager), or build it yourself:
 
 ```bash
 flutter pub get
