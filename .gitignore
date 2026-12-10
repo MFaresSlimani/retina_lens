@@ -46,3 +46,6 @@ app.*.map.json
 
 # local model export work (checkpoints, CHASE images)
 .model_work/
+
+# local handoff notes for Claude Code
+CLAUDE.md
