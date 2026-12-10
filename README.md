@@ -14,19 +14,15 @@ Pick a fundus photo, get a vessel map and a vessel density score in about two se
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/result.png" alt="Vessel map overlaid on a fundus photo, with vessel density 8.1%, sharpness 18.6 and model time" width="210"><br><sub><b>Vessel map + metrics</b></sub></td>
-    <td align="center"><img src="docs/screenshots/consent.png" alt="Consent screen stating that the app is not a medical device" width="210"><br><sub><b>Consent first</b></sub></td>
-    <td align="center"><img src="docs/screenshots/home_empty.png" alt="Home screen with no analyses yet" width="210"><br><sub><b>Home</b></sub></td>
-    <td align="center"><img src="docs/screenshots/settings_de.png" alt="Settings screen in German" width="210"><br><sub><b>English + German</b></sub></td>
+    <td align="center"><img src="docs/screenshots/result.png" alt="Vessel map overlaid on a fundus photo, with vessel density 8.1%, sharpness 18.6 and model time" width="240"><br><sub><b>Vessel map + metrics</b></sub></td>
+    <td align="center"><img src="docs/screenshots/home_empty.png" alt="Home screen" width="240"><br><sub><b>Home</b></sub></td>
+    <td align="center"><img src="docs/screenshots/settings_de.png" alt="Settings screen in German" width="240"><br><sub><b>English + German</b></sub></td>
   </tr>
 </table>
 
 <sub>Release build on a Galaxy S23 Ultra, analysing CHASE_DB1 Image_11L.</sub>
 
 </div>
-
-> [!IMPORTANT]
-> **Not a medical device.** Research and education only. Not for diagnosis or treatment.
 
 ## At a glance
 
@@ -36,17 +32,14 @@ Pick a fundus photo, get a vessel map and a vessel density score in about two se
 | **Desktop vs phone** | Vessel density **8.2% vs 8.1%** and **9.0% vs 9.0%** on the two test images ([details](#desktop-vs-phone)) |
 | **Speed** | **1.8 to 2.3 s** per photo on a Galaxy S23 Ultra, CPU only, 960 x 960 input |
 | **Model size** | **49 MB** fp16, half the fp32 size, **100%** mask agreement with PyTorch |
-| **Privacy** | The release build has **no internet permission**, so photos cannot leave the phone; history encrypted with AES-256-GCM, key in the hardware keystore |
-| **Quality** | 24 automated tests, format + analyze + test gated in CI |
+| **Privacy** | The release build has **no internet permission**; saved results are encrypted with AES-256-GCM, key in the hardware keystore |
+| **CI** | Format, analyze and 24 tests on every push |
 
-## What this project shows
+## Why I built it
 
-I trained this model during my PhD research on retinal vessel segmentation. Retina Lens is the last step: taking a research model all the way to a phone, and proving at every step that nothing was lost on the way.
+I trained this U-Net during my PhD on retinal vessel segmentation. Research models usually stop at a notebook and a Dice score; I wanted to see this one run on a phone, offline, with the same accuracy it had on my workstation.
 
-- **End-to-end ML ownership**: training (PyTorch), export and validation ([fundus-ml-export](https://github.com/MFaresSlimani/fundus-ml-export)), a preprocessing library ([fundus_preprocess](https://github.com/MFaresSlimani/fundus_preprocess)), and the mobile app. Three public repos, each with green CI.
-- **Measured, not assumed**: export parity, on-device Dice and inference time are all measured and written down, including where the numbers are weak.
-- **Privacy by design**: on-device inference, authenticated encryption, explicit and withdrawable consent, one-tap data deletion.
-- **Production Flutter**: Riverpod 3, go_router, background isolates, localization, light and dark Material 3 themes.
+That took three pieces, each its own repo: [fundus-ml-export](https://github.com/MFaresSlimani/fundus-ml-export) converts the PyTorch model to TFLite and checks parity, [fundus_preprocess](https://github.com/MFaresSlimani/fundus_preprocess) reproduces the training-time resize in Dart, and this app puts it in front of a user.
 
 ## How it works
 
@@ -70,8 +63,7 @@ flowchart LR
 - **Vessel density**: share of the visible retina (field of view) covered by vessels, the biomarker from my imaging-agent research
 - **Quality gate**: flags photos too blurry for the density to be meaningful (see below)
 - **Encrypted history**: photos, maps and results stored with AES-256-GCM, key in Android Keystore / iOS Keychain
-- **Consent first**: explicit "not a diagnosis" consent before anything runs, withdrawable, plus "delete all data"
-- **German and English**
+- **English and German**
 
 ## Accuracy
 
@@ -99,22 +91,11 @@ The whole pipeline (resize, model, field-of-view mask, metrics) holds up on a re
 
 ## Engineering decisions
 
-<details open>
-<summary><b>960 px input, not the usual 512</b></summary>
+**960 px input, not the usual 512.** The model was trained at CHASE_DB1's native scale (field of view about 920 px wide). Shrinking photos to 512 would halve vessel width and push thin vessels below what the model learned to see. Input size is not a free parameter; it is part of what the model learned.
 
-The model was trained at CHASE_DB1's native scale (field of view about 920 px wide). Shrinking photos to 512 would halve vessel width and push thin vessels below what the model learned to see. Input size is not a free parameter; it is part of what the model learned.
-</details>
+**Preprocessing is a contract, not code.** `assets/models/preprocess_spec.json` is written by the export pipeline and read by the app. Normalization is inside the model graph, so the app only scales to [0, 1]. `fundus_preprocess` resizes byte-identically to Pillow, so the phone sees what training saw.
 
-<details open>
-<summary><b>Preprocessing is a contract, not code</b></summary>
-
-`assets/models/preprocess_spec.json` is written by the export pipeline and read by the app. Normalization is inside the model graph, so the app only scales to [0, 1]. `fundus_preprocess` resizes byte-identically to Pillow, so the phone sees what training saw.
-</details>
-
-<details open>
-<summary><b>The quality gate uses sharpness, because model uncertainty fails here</b></summary>
-
-I first flagged photos where many pixels had probabilities near 0.5. Testing on blurred CHASE images showed the opposite of what that assumes: blur makes the model *more* confident that there are no vessels (ambiguous pixels fell from 1.1% to 0.4% while density dropped from 8.2% to 1.9%). Sharpness (variance of the Laplacian of the green channel inside the field of view) separates them cleanly:
+**The quality gate uses sharpness, because model uncertainty fails here.** I first flagged photos where many pixels had probabilities near 0.5. Testing on blurred CHASE images showed the opposite of what that assumes: blur makes the model *more* confident that there are no vessels (ambiguous pixels fell from 1.1% to 0.4% while density dropped from 8.2% to 1.9%). Sharpness (variance of the Laplacian of the green channel inside the field of view) separates them cleanly:
 
 | | Image_11L | Image_13R |
 |---|---|---|
@@ -122,20 +103,11 @@ I first flagged photos where many pixels had probabilities near 0.5. Testing on 
 | Gaussian blur r=2 | 2.4 | 1.9 |
 | haze + blur | 0.9 | 0.6 |
 
-Threshold: 5. Calibrated on two images only; it needs real poor-quality photos (eyelashes, reflections, small pupils) before anyone should rely on it.
-</details>
+Threshold: 5. Calibrated on two images only; it needs real poor-quality photos (eyelashes, reflections, small pupils) to be tuned properly.
 
-<details open>
-<summary><b>Inference off the UI thread, model loaded from disk</b></summary>
+**Inference off the UI thread, model loaded from disk.** The 49 MB model is copied from assets to app storage once; each analysis opens it inside `Isolate.run`. That avoids copying 49 MB through an isolate port and keeps the UI responsive during inference, which takes 1.8 to 2.3 s on a Galaxy S23 Ultra (CPU, 4 threads, 960 x 960 input; 1798 and 1808 ms on Image_11L, 2296 ms on Image_13R).
 
-The 49 MB model is copied from assets to app storage once; each analysis opens it inside `Isolate.run`. That avoids copying 49 MB through an isolate port and keeps the UI responsive during inference, which takes 1.8 to 2.3 s on a Galaxy S23 Ultra (CPU, 4 threads, 960 x 960 input; 1798 and 1808 ms on Image_11L, 2296 ms on Image_13R).
-</details>
-
-<details open>
-<summary><b>Encrypted store with the entry id as associated data</b></summary>
-
-A file copied or renamed onto another entry fails authentication instead of silently decrypting as the wrong patient's photo. Writes go to a temp file and are renamed, so a crash never leaves half an entry.
-</details>
+**Encrypted store with the entry id as associated data.** A file copied or renamed onto another entry fails authentication instead of silently decrypting as the wrong photo. Writes go to a temp file and are renamed, so a crash never leaves half an entry.
 
 ## Architecture
 
@@ -143,7 +115,7 @@ A file copied or renamed onto another entry fails authentication instead of sile
 lib/
   core/
     storage/encrypted_store.dart     AES-GCM blob store, key in secure storage
-    settings/                        consent + language (non-sensitive only)
+    settings/                        app settings and language
   features/
     analysis/
       domain/                        Analysis, metrics, pure image math (tested)
@@ -155,7 +127,7 @@ lib/
   l10n/                              ARB files, EN + DE
 ```
 
-**Stack:** Flutter 3.44 · Riverpod 3 · go_router (consent redirect) · tflite_flutter (LiteRT) · cryptography (AES-GCM) · flutter_secure_storage · Material 3, light and dark
+**Stack:** Flutter 3.44 · Riverpod 3 · go_router · tflite_flutter (LiteRT) · cryptography (AES-GCM) · flutter_secure_storage · Material 3, light and dark
 
 ## Tests
 
@@ -163,7 +135,7 @@ lib/
 flutter test
 ```
 
-Unit tests for the metrics, overlay and crop math, the encrypted store (round trip, tamper detection, id swap, path traversal, wipe), and widget tests for the consent gate, the analysis flow with encrypted persistence, the quality flag and the German UI. TFLite needs a device, so widget tests use a fake segmenter; the model itself is validated by the parity and Dice numbers above and by the on-device run shown in the screenshots.
+Unit tests for the metrics, overlay and crop math, and the encrypted store (round trip, tamper detection, id swap, path traversal, wipe). Widget tests cover the analysis flow with encrypted persistence, the quality flag and the German UI. TFLite needs a device, so widget tests use a fake segmenter; the model itself is validated by the parity and Dice numbers above and by the on-device run in the screenshots.
 
 ## Run it
 
@@ -185,13 +157,14 @@ Android minSdk 26. The model ships in `assets/models/`.
 - [ ] int8 quantization (target under 15 MB)
 - [ ] GPU / NNAPI delegate benchmarks on real phones
 - [ ] Follow-up comparison between two visits, with the repeatability limit from my imaging-agent work
-- [ ] Extract `encrypted_store` and the consent flow as standalone packages
+- [ ] Extract `encrypted_store` as a standalone package
 
 ## Author
 
-**Mohamed Fares Slimani**: PhD research in retinal vessel segmentation, building ML that ships.
-More on GitHub: [@MFaresSlimani](https://github.com/MFaresSlimani)
+**Mohamed El Fares Slimani**, Mobile Engineer at ICOSNET, where I ship Flutter apps for telecom, fintech and identity verification, and PhD student in Artificial Intelligence at Boumerdès University, where I work on retinal vessel segmentation.
+
+[Website](https://mfaresslimani.github.io) · [LinkedIn](https://www.linkedin.com/in/faresslimani01) · [GitHub](https://github.com/MFaresSlimani)
 
 ## License
 
-MIT for the code. Model weights trained on CHASE_DB1, see the dataset's terms.
+MIT. The model was trained on the [CHASE_DB1](https://blogs.kingston.ac.uk/retinal/chasedb1/) dataset.
