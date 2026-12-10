@@ -15,6 +15,16 @@ subprojects {
     val newSubprojectBuildDir: Directory = newBuildDir.dir(project.name)
     project.layout.buildDirectory.value(newSubprojectBuildDir)
 }
+// tflite_flutter 0.12.1 pins Java to 11 but leaves Kotlin's jvmTarget at the
+// JDK default, which fails Kotlin's JVM-target validation. Align Kotlin with
+// the module's Java target (must be registered before evaluationDependsOn).
+subprojects {
+    if (name == "tflite_flutter") {
+        tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+            compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
+        }
+    }
+}
 subprojects {
     project.evaluationDependsOn(":app")
 }

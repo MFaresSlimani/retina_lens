@@ -6,6 +6,17 @@ It runs the U-Net (ResNet-34 encoder) I trained on CHASE_DB1 during my PhD resea
 
 > **Not a medical device.** Research and education only. Not for diagnosis or treatment.
 
+## Screenshots
+
+Release build on a Galaxy S23 Ultra, analysing CHASE_DB1 Image_11L.
+
+<p>
+  <img src="docs/screenshots/result.png" alt="Vessel map overlaid on a fundus photo, with vessel density 8.1%, sharpness 18.6 and model time" width="250">
+  <img src="docs/screenshots/consent.png" alt="Consent screen stating that the app is not a medical device" width="250">
+  <img src="docs/screenshots/home_empty.png" alt="Home screen with no analyses yet" width="250">
+  <img src="docs/screenshots/settings_de.png" alt="Settings screen in German" width="250">
+</p>
+
 ## What it does
 
 - **Vessel map**: probability overlay on the photo, adjustable opacity, pinch to zoom
@@ -42,7 +53,7 @@ Export parity on a real fundus image (`docs/export_report.md`): the fp16 model i
 
 Threshold: 5. Calibrated on two images only; it needs real poor-quality photos (eyelashes, reflections, small pupils) before anyone should rely on it.
 
-**Inference off the UI thread, model loaded from disk.** The 49 MB model is copied from assets to app storage once; each analysis opens it inside `Isolate.run`. That avoids copying 49 MB through an isolate port and keeps the UI responsive during 1 to 3 seconds of inference.
+**Inference off the UI thread, model loaded from disk.** The 49 MB model is copied from assets to app storage once; each analysis opens it inside `Isolate.run`. That avoids copying 49 MB through an isolate port and keeps the UI responsive during inference, which takes 1.8 to 2.3 s on a Galaxy S23 Ultra (CPU, 4 threads, 960 x 960 input; 1798 and 1808 ms on Image_11L, 2296 ms on Image_13R).
 
 **Encrypted store with the entry id as associated data.** A file copied or renamed onto another entry fails authentication instead of silently decrypting as the wrong patient's photo. Writes go to a temp file and are renamed, so a crash never leaves half an entry.
 
