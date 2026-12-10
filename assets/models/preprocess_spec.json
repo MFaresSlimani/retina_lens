@@ -1,0 +1,8 @@
+{
+  "spec_version": 1,
+  "description": "Preprocessing for the ResNet-34 U-Net trained on CHASE_DB1 (imaging-agent). ImageNet normalization is inside the model, so the app only scales to [0, 1]. 960 px keeps vessels at the scale the model was trained on (CHASE field of view is about 920 px wide).",
+  "input": {"height": 960, "width": 960, "channels": 3, "channel_order": "RGB", "resize": "bilinear", "keep_aspect": true, "pad_value": 0},
+  "normalize": {"scale": 255.0, "mean": [0.0, 0.0, 0.0], "std": [1.0, 1.0, 1.0]},
+  "output": {"kind": "vessel_probability", "channels": 1, "activation": "sigmoid", "threshold": 0.5},
+  "layouts": {"torch": "NCHW", "onnx": "NCHW", "tflite": "NHWC"}
+}
