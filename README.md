@@ -14,13 +14,14 @@ Pick a fundus photo, get a vessel map and a vessel density score in about two se
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/result.png" alt="Vessel map overlaid on a fundus photo, with vessel density 8.1%, sharpness 18.6 and model time" width="240"><br><sub><b>Vessel map + metrics</b></sub></td>
-    <td align="center"><img src="docs/screenshots/home_empty.png" alt="Home screen" width="240"><br><sub><b>Home</b></sub></td>
-    <td align="center"><img src="docs/screenshots/settings_de.png" alt="Settings screen in German" width="240"><br><sub><b>English + German</b></sub></td>
+    <td align="center"><img src="docs/screenshots/result.png" alt="Vessel map on CHASE_DB1 Image_11L, vessel density 8.1%" width="200"><br><sub><b>Image_11L: 8.1%</b></sub></td>
+    <td align="center"><img src="docs/screenshots/result_13r.png" alt="Vessel map on CHASE_DB1 Image_13R, vessel density 9.0%" width="200"><br><sub><b>Image_13R: 9.0%</b></sub></td>
+    <td align="center"><img src="docs/screenshots/home.png" alt="Home screen listing three saved analyses" width="200"><br><sub><b>Encrypted history</b></sub></td>
+    <td align="center"><img src="docs/screenshots/settings_de.png" alt="Settings screen in German" width="200"><br><sub><b>English + German</b></sub></td>
   </tr>
 </table>
 
-<sub>Release build on a Galaxy S23 Ultra, analysing CHASE_DB1 Image_11L.</sub>
+<sub>Release build on a Galaxy S23 Ultra, CHASE_DB1 test images.</sub>
 
 </div>
 
@@ -37,7 +38,7 @@ Pick a fundus photo, get a vessel map and a vessel density score in about two se
 
 ## Why I built it
 
-I trained this U-Net during my PhD on retinal vessel segmentation. Research models usually stop at a notebook and a Dice score; I wanted to see this one run on a phone, offline, with the same accuracy it had on my workstation.
+I trained this U-Net during my PhD on retinal vessel segmentation. Research models usually stop at a notebook and a Dice score; I wanted to see this one run on a phone, offline, with the same accuracy it had on my workstation. Retinal photos are health data, so the app has no network access at all: photos and results never leave the device.
 
 That took three pieces, each its own repo: [fundus-ml-export](https://github.com/MFaresSlimani/fundus-ml-export) converts the PyTorch model to TFLite and checks parity, [fundus_preprocess](https://github.com/MFaresSlimani/fundus_preprocess) reproduces the training-time resize in Dart, and this app puts it in front of a user.
 
@@ -161,9 +162,15 @@ Android minSdk 26. The model ships in `assets/models/`.
 
 ## Author
 
-**Mohamed El Fares Slimani**, Mobile Engineer at ICOSNET, where I ship Flutter apps for telecom, fintech and identity verification, and PhD student in Artificial Intelligence at Boumerdès University, where I work on retinal vessel segmentation.
+**Mohamed El Fares Slimani**, Mobile Engineer at ICOSNET, where I ship Flutter apps for telecom, fintech and identity verification (NFC, MRZ, KYC), and PhD student in Artificial Intelligence at Boumerdès University, where I work on retinal vessel segmentation. Before that, 15+ Flutter apps as a freelancer.
+
+I'm looking for a role in **Germany** in Flutter development, applied AI or medical imaging. I speak German (B2, ECL certificate), English and French.
 
 [Website](https://mfaresslimani.github.io) · [LinkedIn](https://www.linkedin.com/in/faresslimani01) · [GitHub](https://github.com/MFaresSlimani)
+
+### Auf Deutsch
+
+Retina Lens segmentiert die Blutgefäße der Netzhaut direkt auf dem Smartphone, ohne Internetverbindung. Das U-Net habe ich in meiner Promotion trainiert; die App erreicht auf dem Gerät dieselbe Genauigkeit wie die Forschungspipeline (Dice 0,833 gegenüber 0,836) und braucht auf einem Galaxy S23 Ultra etwa zwei Sekunden pro Bild. Ich suche eine Stelle in Deutschland in der Flutter-Entwicklung, im Bereich KI oder in der medizinischen Bildverarbeitung.
 
 ## License
 
